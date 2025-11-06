@@ -226,6 +226,19 @@ func (s *Schema) FindTableByName(name string) (_ *Table, err error) {
 		err = errors.WithStack(err)
 	}()
 	for _, t := range s.Tables {
+		if t.Name == name {
+			return t, nil
+		}
+	}
+	if !strings.Contains(name, ".") {
+		for _, t := range s.Tables {
+			if strings.HasSuffix(t.Name, "."+name) {
+				return t, nil
+			}
+		}
+	}
+
+	for _, t := range s.Tables {
 		if s.NormalizeTableName(t.Name) == s.NormalizeTableName(name) {
 			return t, nil
 		}

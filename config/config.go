@@ -770,8 +770,20 @@ func mergeDetectedRelations(s *schema.Schema, strategy *NamingStrategy) {
 				Table:   t,
 			}
 
-			if parentTable, err = s.FindTableByName(strategy.ParentTableName(c.Name)); err != nil {
-				continue
+			parentTableName := strategy.ParentTableName(c.Name)
+			if parentTable, err = s.FindTableByName(parentTableName); err != nil {
+				if !strings.Contains(parentTableName, ".") {
+					for _, tbl := range s.Tables {
+						if strings.HasSuffix(tbl.Name, "."+parentTableName) {
+							parentTable = tbl
+							err = nil
+							break
+						}
+					}
+				}
+				if err != nil {
+					continue
+				}
 			}
 
 			if parentTable == t {
